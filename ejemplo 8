@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Caminho do Tesouro</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      margin: 0;
+      padding: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: linear-gradient(to right, #ffcc70, #ff8177);
+      text-align: center;
+    }
+    button {
+      padding: 15px 30px;
+      font-size: 1.2em;
+      border: none;
+      border-radius: 10px;
+      cursor: pointer;
+      background: #222;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <div>
+    <h1>🏴‍☠️ Caminho do Tesouro</h1>
+    <button onclick="window.location.href='mapa.html'">Começar jogo</button>
+  </div>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Mapa do Tesouro</title>
+  <style>
+    body {
+      margin: 0;
+      padding: 0;
+      background: url('mapa.png') no-repeat center center;
+      background-size: cover;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .casinha {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: #fff;
+      border: 3px solid #333;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 1.8em;
+      cursor: pointer;
+      transition: transform 0.3s;
+    }
+    .casinha:hover { transform: scale(1.1); }
+    .buraco {
+      background: #000;
+      color: transparent;
+      border-radius: 50%;
+    }
+  </style>
+</head>
+<body>
+  <!-- Casinhas -->
+  <div class="casinha" id="c1" style="top: 20%; left: 20%;">X</div>
+  <div class="casinha" id="c2" style="top: 40%; left: 35%;">X</div>
+  <div class="casinha" id="c3" style="top: 60%; left: 50%;">X</div>
+  <div class="casinha" id="c4" style="top: 40%; left: 65%;">X</div>
+  <div class="casinha" id="c5" style="top: 20%; left: 80%;">X</div>
+
+  <script>
+    const senhas = ["mercosul", "migracao", "maya", "caes", "amazonia"];
+    let progresso = JSON.parse(localStorage.getItem("progresso")) || [false, false, false, false, false];
+
+    function atualizarCasinhas() {
+      progresso.forEach((ok, i) => {
+        const c = document.getElementById("c" + (i+1));
+        if (ok) {
+          c.classList.add("buraco");
+          c.textContent = "";
+        } else {
+          c.textContent = "X";
+        }
+        c.onclick = () => tentarAbrir(i);
+      });
+
+      if (progresso.every(v => v)) {
+        window.location.href = "final.html";
+      }
+    }
+
+    function tentarAbrir(i) {
+      if (progresso[i]) return;
+      let resposta = prompt("Digite a senha da fase " + (i+1) + ":");
+      if (!resposta) return;
+      if (resposta.trim().toLowerCase() === senhas[i]) {
+        alert("✅ Correto! Avance!");
+        progresso[i] = true;
+        localStorage.setItem("progresso", JSON.stringify(progresso));
+        atualizarCasinhas();
+      } else {
+        alert("❌ Senha incorreta!");
+      }
+    }
+
+    atualizarCasinhas();
+  </script>
+</body>
+</html>
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <title>Fim do Jogo</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: black;
+      color: white;
+      font-family: Arial, sans-serif;
+      font-size: 2em;
+      text-align: center;
+      flex-direction: column;
+    }
+    button {
+      margin-top: 20px;
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      background: #fff;
+      color: #000;
+      font-size: 1em;
+    }
+  </style>
+</head>
+<body>
+  <p>🙏 Obrigado por jogar, este é o final.</p>
+  <button onclick="reiniciarJogo()">🔄 Reiniciar jogo</button>
+
+  <script>
+    function reiniciarJogo() {
+      if (confirm("Tem certeza que deseja reiniciar o jogo?")) {
+        localStorage.clear();
+        window.location.href = "index.html";
+      }
+    }
+  </script>
+</body>
+</html>
